@@ -24,7 +24,7 @@ Das Repository startet in **v1.0** mit einer vollständig reproduzierbaren API-E
 Destatis-HigherEd-Data-Pipeline/
 ├── README.md                                              # Gesamtdokumentation & 4-Phasen-Erkundung
 └── postman/
-    ├── destatis_genesis_21311.postman_collection.json     # Exportierte Postman-Requests
+    ├── Genesis API.postman_collection.json     # Exportierte Postman-Requests
     └── genesis_environment.example.json                   # Vorlage für Umgebungsvariablen (ohne Secrets)
 ```
 
