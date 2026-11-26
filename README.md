@@ -20,7 +20,7 @@ flowchart LR
 * **Warum dieses Projekt?** Ich wollte zeigen, wie man eine unbekannte Schnittstelle strukturiert kartiert, fachliche Besonderheiten der Datenmodellierung erkennt und alles sauber dokumentiert, bevor man eine Automatisierung baut.
 
 ## 2. Lösung im Überblick
-Das Repository bildet **Version 1.0** der Pipeline: eine vollständig dokumentierte API-Erkundung samt exportierter Postman-Collection und anonymisierter Umgebungsvorlage. Statt blind Endpunkte durchzuprobieren, führt der Aufbau in vier nachvollziehbaren Schritten durch den GENESIS-Katalog bis zu den exakten CSV-Abfragen. Die Struktur ist modular vorbereitet, um darauf direkt eine automatisierte n8n- und PostgreSQL-Pipeline (v2.0) aufzusetzen.
+Das Repository bildet **Version 1.0** der Pipeline: eine vollständig dokumentierte API-Erkundung samt [exportierter Postman-Collection](postman/Genesis%20API.postman_collection.json) und anonymisierter Umgebungsvorlage. Statt blind Endpunkte durchzuprobieren, führt der Aufbau in vier nachvollziehbaren Schritten durch den GENESIS-Katalog bis zu den exakten CSV-Abfragen. Die Struktur ist modular vorbereitet, um darauf direkt eine automatisierte n8n- und PostgreSQL-Pipeline (v2.0) aufzusetzen.
 
 ```text
 Destatis-HigherEd-Data-Pipeline/
