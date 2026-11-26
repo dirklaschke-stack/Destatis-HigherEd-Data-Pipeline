@@ -47,6 +47,8 @@ Destatis-HigherEd-Data-Pipeline/
 <details>
 <summary><strong>Detail-Referenz: Variablen & Hochschul-Codes anzeigen</strong></summary>
 
+![Post Request](/assets/screenshot_post_request_data_cube%2021311BS011.png)
+
 ### Kartierte Variablen der Statistik 21311
 | Variable | Bezeichnung | Typ | Ausprägungen / Steuerung |
 | :--- | :--- | :--- | :--- |
