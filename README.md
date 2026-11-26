@@ -44,10 +44,10 @@ Destatis-HigherEd-Data-Pipeline/
 4. **Schritt 4 – Gezielter Datenabruf in Postman (`data/cube`):**
    * Beide Abfragen als reproduzierbare `POST`-Requests (`x-www-form-urlencoded`) mit `timeslices=10` und CSV-Ausgabe aufgesetzt. Die Antwort liefert klar getrennte Metazeilen (`K;...`) und Datenzeilen (`D;...`).
 
+![Post Request](assets/screenshot_post_request_data_cube%2021311BS011.png)
+
 <details>
 <summary><strong>Detail-Referenz: Variablen & Hochschul-Codes anzeigen</strong></summary>
-
-![Post Request](assets/screenshot_post_request_data_cube%2021311BS011.png)
 
 ### Kartierte Variablen der Statistik 21311
 | Variable | Bezeichnung | Typ | Ausprägungen / Steuerung |
