@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studienanfänger an vier privaten Business Schools</title>
+<meta name="description" content="Automatisch aktualisierte Auswertung der Destatis-Hochschulstatistik: Studienanfänger an KLU, Frankfurt School, WHU und EBS im Vergleich zu BWL bundesweit.">
+<style>
+:root {
+  --bg: #faf9f5; --panel: #ffffff; --fg: #1f1e1d; --muted: #6b6a66; --line: #e5e3dc; --grid: #ecebe6;
+  --ok: #2f7d4f; --bad: #b4412e;
+  --c1: #2b6cb0; --c2: #d9822b; --c3: #2f8f6b; --c4: #8e5bb5; --ref: #8a8984;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1f1e1d; --panel: #2a2927; --fg: #f2f1ec; --muted: #a8a69f; --line: #3b3a37; --grid: #34332f;
+    --ok: #6cc08b; --bad: #ec8a74;
+    --c1: #6fa8ea; --c2: #f0a25a; --c3: #5cc29b; --c4: #b98ce0; --ref: #9b9a94;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 40px 20px 60px; }
+h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
+.lead { font-size: 1.2rem; line-height: 1.45; margin: 0 0 8px; }
+.sub { color: var(--muted); font-size: .85rem; margin: 0 0 28px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 32px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+.card h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.card h3 i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.big { font-family: Georgia, serif; font-size: 2rem; font-variant-numeric: tabular-nums; }
+.row { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); margin-top: 4px; }
+.row b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pos { color: var(--ok) !important; } .neg { color: var(--bad) !important; }
+section { margin: 0 0 36px; }
+h2 { font-size: 1.2rem; font-weight: 600; margin: 0 0 4px; }
+.note { color: var(--muted); font-size: .85rem; margin: 0 0 12px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; }
+.ki h2, .ki h3 { margin-top: 0; }
+.ki ul, .ki ol { padding-left: 1.3em; margin: 8px 0; display: grid; gap: 10px; }
+.ki p { margin: 8px 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: .85rem; margin-bottom: 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
+.legend i.dash { background: none !important; border-top: 2px dashed var(--ref); height: 0; }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart svg text { fill: var(--muted); font-size: 12px; }
+.tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0,0,0,.12); border-radius: 8px; padding: 8px 10px; font-size: .8rem; white-space: nowrap; display: none; z-index: 2; }
+.tip div { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
+.tip strong { display: block; margin-bottom: 4px; }
+details { font-size: .85rem; color: var(--muted); }
+details ul { padding-left: 1.2em; }
+a { color: var(--c1); }
+.err { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Studienanfänger an vier privaten Business Schools</h1>
+  <p class="lead" id="lead">Daten werden geladen …</p>
+  <p class="sub">Quelle: Destatis GENESIS 21311BS107 (Studienanfänger) und 21311BS011 (BWL-Studierende), Wintersemester. Automatische Pipeline: GENESIS-API → n8n → PostgreSQL (Supabase) → KI-Auswertung (Claude) → diese Seite. <span id="stand"></span></p>
+
+  <div class="cards" id="cards"></div>
+
+  <section class="panel ki" id="ki"><p class="note">KI-Einordnung wird geladen …</p></section>
+
+  <section>
+    <h2>Studienanfänger je Hochschule</h2>
+    <p class="note">Studienanfänger im Wintersemester, alle Fächer, deutsche und internationale zusammen.</p>
+    <div class="legend" id="lg-abs"></div>
+    <div class="chart" id="ch-abs"></div>
+  </section>
+
+  <section>
+    <h2>Anteil internationaler Anfänger</h2>
+    <p class="note">Gestrichelt zum Vergleich: Anteil internationaler BWL-Studierender bundesweit (alle Semester, nicht nur Anfänger).</p>
+    <div class="legend" id="lg-int"></div>
+    <div class="chart" id="ch-int"></div>
+  </section>
+
+  <section>
+    <h2>Entwicklung im Vergleich (erstes Semester = 100)</h2>
+    <p class="note">Index: Wert des Jahres geteilt durch den Wert im ersten Semester, mal 100. Nur Trends vergleichen: Die vier Hochschulen zählen Anfänger, BWL bundesweit zählt alle Studierenden.</p>
+    <div class="legend" id="lg-idx"></div>
+    <div class="chart" id="ch-idx"></div>
+  </section>
+
+  <details>
+    <summary>Hinweise zu den Daten</summary>
+    <ul>
+      <li>„International“ = Studierende mit ausländischer Staatsangehörigkeit (Destatis: NATA), „deutsch“ = NATD.</li>
+      <li>EBS = Summe der Hochschulcodes HS1540–HS1542 (Oestrich-Winkel und Wiesbaden). Wiesbaden (HS1542) endet mit WS 2023/24, weil die Law School nach Oestrich-Winkel umgezogen ist.</li>
+      <li>KLU = Kühne Logistics University (HS1960), Frankfurt School (HS6370), WHU (HS1190).</li>
+      <li>Rohdaten zum Herunterladen: <a href="daten/studienanfaenger.csv">studienanfaenger.csv</a>, <a href="daten/bwl_studierende.csv">bwl_studierende.csv</a>.</li>
+      <li>Projekt und Code: <a href="https://github.com/dirklaschke-stack/Destatis-HigherEd-Data-Pipeline">GitHub-Repository</a>.</li>
+    </ul>
+  </details>
+</main>
+
+<div class="tip" id="tip"></div>
+
+<script>
+const HS = [
+  { name: 'Frankfurt School', color: 'var(--c1)' },
+  { name: 'EBS', color: 'var(--c2)' },
+  { name: 'WHU', color: 'var(--c3)' },
+  { name: 'KLU', color: 'var(--c4)' }
+];
+const nf = new Intl.NumberFormat('de-DE');
+const pf = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const ws = j => 'WS ' + j + '/' + String(j + 1).slice(2);
+const chg = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + pf.format(Math.abs(v)) + ' %';
+const cls = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function parseCsv(text) {
+  const lines = text.trim().split(/\r?\n/);
+  const head = lines.shift().split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+  return lines.map(l => {
+    const cells = l.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+    const o = {}; head.forEach((h, i) => o[h] = cells[i]); return o;
+  });
+}
+const num = v => (v === '' || v == null || isNaN(Number(v))) ? null : Number(v);
+
+function markdown(md) {
+  const inline = s => esc(s)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[\s(])_(.+?)_(?=[\s).,]|$)/g, '$1<em>$2</em>')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" rel="noopener">$1</a>');
+  let html = '', list = null;
+  const close = () => { if (list) { html += '</' + list + '>'; list = null; } };
+  for (const raw of md.split(/\r?\n/)) {
+    const l = raw.trim();
+    let m;
+    if (!l) { close(); continue; }
+    if ((m = l.match(/^(#{1,3})\s+(.*)$/))) { close(); const n = m[1].length + 1; html += `<h${n}>${inline(m[2])}</h${n}>`; continue; }
+    if ((m = l.match(/^[-*]\s+(.*)$/))) { if (list !== 'ul') { close(); html += '<ul>'; list = 'ul'; } html += `<li>${inline(m[1])}</li>`; continue; }
+    if ((m = l.match(/^\d+[.)]\s+(.*)$/))) { if (list !== 'ol') { close(); html += '<ol>'; list = 'ol'; } html += `<li>${inline(m[1])}</li>`; continue; }
+    close(); html += `<p>${inline(l)}</p>`;
+  }
+  close();
+  return html;
+}
+
+const tip = document.getElementById('tip');
+function lineChart(el, years, series, fmt, opts = {}) {
+  const W = 1000, H = 320, m = { l: 56, r: 16, t: 12, b: 30 };
+  const vals = series.flatMap(s => s.values).filter(v => v != null);
+  let lo = opts.min != null ? opts.min : Math.min(...vals), hi = Math.max(...vals);
+  if (opts.min == null) lo = Math.min(lo, hi) * 0.9;
+  hi = hi * 1.05;
+  const step = (() => { const r = (hi - lo) / 5, p = Math.pow(10, Math.floor(Math.log10(r))); return [1, 2, 2.5, 5, 10].map(x => x * p).find(x => x >= r); })();
+  lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+  const x = i => m.l + (W - m.l - m.r) * (years.length === 1 ? 0.5 : i / (years.length - 1));
+  const y = v => m.t + (H - m.t - m.b) * (1 - (v - lo) / (hi - lo));
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  for (let v = lo; v <= hi + 1e-9; v += step) {
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/>`;
+    s += `<text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${fmt(v, true)}</text>`;
+  }
+  years.forEach((yr, i) => { if (years.length <= 10 || i % 2 === 0) s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${String(yr).slice(2)}/${String(yr + 1).slice(2)}</text>`; });
+  for (const se of series) {
+    let d = '', pen = false;
+    se.values.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i) + ' ' + y(v); pen = true; });
+    s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="2.5" ${se.dash ? 'stroke-dasharray="6 5"' : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
+    se.values.forEach((v, i) => { if (v != null && !se.dash) s += `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${se.color}"/>`; });
+  }
+  s += `<line class="hover" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="var(--ref)" stroke-width="1" style="display:none"/>`;
+  s += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg>`;
+  el.innerHTML = s;
+  const svg = el.querySelector('svg'), hl = svg.querySelector('.hover');
+  const move = ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W;
+    const i = Math.max(0, Math.min(years.length - 1, Math.round((px - m.l) / (W - m.l - m.r) * (years.length - 1))));
+    hl.setAttribute('x1', x(i)); hl.setAttribute('x2', x(i)); hl.style.display = '';
+    tip.innerHTML = `<strong>${ws(years[i])}</strong>` + series.map(se => `<div><span style="color:${se.color}">● </span><span style="flex:1">${se.name}</span><b>${se.values[i] == null ? '–' : fmt(se.values[i])}</b></div>`).join('');
+    tip.style.display = 'block';
+    const tx = ev.pageX + 14, tw = tip.offsetWidth;
+    tip.style.left = (tx + tw > window.scrollX + innerWidth - 8 ? ev.pageX - tw - 14 : tx) + 'px';
+    tip.style.top = (ev.pageY - 10) + 'px';
+  };
+  svg.addEventListener('pointermove', move);
+  svg.addEventListener('pointerleave', () => { tip.style.display = 'none'; hl.style.display = 'none'; });
+}
+const legend = (el, items) => document.getElementById(el).innerHTML = items.map(it => `<span><i class="${it.dash ? 'dash' : ''}" style="background:${it.color}"></i>${it.name}</span>`).join('');
+
+async function load(path) {
+  const r = await fetch(path + '?t=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) throw new Error(path + ': HTTP ' + r.status);
+  return r.text();
+}
+
+(async () => {
+  try {
+    const [aCsv, bCsv] = await Promise.all([load('daten/studienanfaenger.csv'), load('daten/bwl_studierende.csv')]);
+    const a = parseCsv(aCsv), b = parseCsv(bCsv);
+    const years = [...new Set(a.map(r => +r.jahr))].sort((p, q) => p - q);
+    const first = years[0], last = years[years.length - 1], prev = years[years.length - 2];
+    const get = (hs, yr, nat) => a.filter(r => r.hochschule === hs && +r.jahr === yr && (!nat || r.nationalitaet === nat)).reduce((s, r) => s + (num(r.anzahl) || 0), 0);
+    const bwl = (yr, nat) => b.filter(r => +r.jahr === yr && (!nat || r.nationalitaet === nat)).reduce((s, r) => s + (num(r.anzahl) || 0), 0);
+    const all4 = yr => HS.reduce((s, h) => s + get(h.name, yr), 0);
+    const pct = (n, o) => o ? (n / o - 1) * 100 : 0;
+
+    const ch4 = pct(all4(last), all4(first)), chB = pct(bwl(last), bwl(first));
+    document.getElementById('lead').innerHTML = `Von ${ws(first)} bis ${ws(last)}: Studienanfänger an KLU, Frankfurt School, WHU und EBS zusammen <b class="${cls(ch4)}">${chg(ch4)}</b>, BWL-Studierende bundesweit <b class="${cls(chB)}">${chg(chB)}</b>.`;
+    document.getElementById('stand').textContent = 'Neuestes Semester: ' + ws(last) + '.';
+
+    document.getElementById('cards').innerHTML = HS.map(h => {
+      const n = get(h.name, last), vj = pct(n, get(h.name, prev)), tot = pct(n, get(h.name, first)), intl = n ? get(h.name, last, 'NATA') / n * 100 : 0;
+      return `<div class="card"><h3><i style="background:${h.color}"></i>${h.name}</h3><div class="big">${nf.format(n)}</div>
+        <div class="row"><span>zum Vorjahr</span><b class="${cls(vj)}">${chg(vj)}</b></div>
+        <div class="row"><span>seit ${ws(first)}</span><b class="${cls(tot)}">${chg(tot)}</b></div>
+        <div class="row"><span>international</span><b>${pf.format(intl)} %</b></div></div>`;
+    }).join('');
+
+    legend('lg-abs', HS);
+    lineChart(document.getElementById('ch-abs'), years, HS.map(h => ({ ...h, values: years.map(yr => get(h.name, yr)) })), v => nf.format(Math.round(v)), { min: 0 });
+
+    const intlSeries = HS.map(h => ({ ...h, values: years.map(yr => { const t = get(h.name, yr); return t ? get(h.name, yr, 'NATA') / t * 100 : null; }) }));
+    intlSeries.push({ name: 'BWL bundesweit', color: 'var(--ref)', dash: true, values: years.map(yr => bwl(yr) ? bwl(yr, 'NATA') / bwl(yr) * 100 : null) });
+    legend('lg-int', intlSeries);
+    lineChart(document.getElementById('ch-int'), years, intlSeries, (v, axis) => (axis ? Math.round(v) : pf.format(v)) + ' %', { min: 0 });
+
+    const idx = [
+      { name: 'Vier Hochschulen (Anfänger)', color: 'var(--c1)', values: years.map(yr => all4(yr) / all4(first) * 100) },
+      { name: 'BWL bundesweit (Studierende)', color: 'var(--ref)', dash: true, values: years.map(yr => bwl(yr) ? bwl(yr) / bwl(first) * 100 : null) }
+    ];
+    legend('lg-idx', idx);
+    lineChart(document.getElementById('ch-idx'), years, idx, (v, axis) => axis ? Math.round(v) : pf.format(v));
+  } catch (e) {
+    document.getElementById('lead').innerHTML = `<span class="err">Die Daten konnten nicht geladen werden (${esc(String(e.message))}).</span>`;
+  }
+  try {
+    document.getElementById('ki').innerHTML = markdown(await load('daten/ki_auswertung.md'));
+  } catch (e) {
+    document.getElementById('ki').innerHTML = '<p class="note">Noch keine KI-Einordnung vorhanden.</p>';
+  }
+})();
+</script>
+</body>
+</html>
