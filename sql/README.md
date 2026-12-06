@@ -1,0 +1,12 @@
+# SQL-Skripte (PostgreSQL / Supabase)
+
+Datenbank-Struktur der Pipeline als Code („Migrationen“). Skripte werden in Nummern-Reihenfolge einmalig ausgeführt, z. B. im Supabase SQL Editor.
+
+| Skript | Inhalt |
+|---|---|
+| `01_tabellen.sql` | Tabellen `genesis_rohdaten` (Rohdaten), `bwl_studierende` (21311BS011), `uni_studienanfaenger` (21311BS107), Stammdaten `hochschulen` inkl. EBS-Gruppierung |
+
+Regeln:
+- Bestehende Skripte nicht nachträglich ändern; Änderungen kommen als neues Skript (`02_…sql`).
+- Skripte sind wiederholbar (`if not exists`, `on conflict do nothing`).
+- Keine Zugangsdaten in diesem Ordner.
