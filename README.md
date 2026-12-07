@@ -2,22 +2,7 @@
 
 > **Eine vollautomatische Datenpipeline, die amtliche Hochschuldaten von Destatis abruft, in einer Cloud-Datenbank speichert, von Claude (KI) einordnen lässt und als öffentliche Webseite veröffentlicht – mit menschlicher Freigabe vor jeder Veröffentlichung.**
 
-```mermaid
-flowchart LR
-    A["GENESIS-Online<br/>REST-API (Destatis)"] -->|monatlich, POST /data/cube| B["n8n Cloud<br/>Abruf, Prüfung, Parsing"]
-    B -->|Upsert| C[("Supabase<br/>PostgreSQL")]
-    C --> D["Power BI<br/>Dashboard"]
-    C --> E["n8n: CSV-Export"]
-    C --> F["Claude (Anthropic)<br/>KI-Einordnung"]
-    F -->|Entwurf per Mail| G{"Freigabe<br/>durch Mensch"}
-    G -->|Überarbeiten, max. 3 Runden| F
-    G -->|Freigeben| H["GitHub-Repo<br/>docs/daten/"]
-    E --> H
-    H --> I["GitHub Pages<br/>öffentliche Seite"]
-    B -.->|bei Fehler| J["Fehler-Mail"]
-```
-
-*Ende-zu-Ende-Ablauf: Von der amtlichen Schnittstelle bis zur öffentlichen Ergebnisseite, ohne manuelle Zwischenschritte außer der inhaltlichen Freigabe.* **[Zur öffentlichen Ergebnisseite](https://dirklaschke-stack.github.io/Destatis-HigherEd-Data-Pipeline/)**
+**[Zur öffentlichen Ergebnisseite](https://dirklaschke-stack.github.io/Destatis-HigherEd-Data-Pipeline/)**
 
 ![Öffentliche Ergebnisseite](assets/screenshot_oeffentliche_seite.png)
 
