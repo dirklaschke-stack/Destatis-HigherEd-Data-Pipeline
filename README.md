@@ -6,8 +6,6 @@
 
 **[Zur öffentlichen Ergebnisseite](https://dirklaschke-stack.github.io/Destatis-HigherEd-Data-Pipeline/)**
 
-![Öffentliche Ergebnisseite](assets/screenshot_oeffentliche_seite.png)
-
 ---
 
 ## 1. Idee & Ausgangslage
