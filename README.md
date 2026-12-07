@@ -57,7 +57,9 @@ destatis-highered-data-pipeline/
 │       ├── bwl_studierende.csv
 │       └── ki_auswertung.md      # Nur freigegebene KI-Texte
 ├── n8n/
-│   └── README.md                 # Aufbau der beiden n8n-Workflows
+│   ├── README.md                 # Aufbau der beiden n8n-Workflows, Import-Anleitung
+│   ├── destatis_highered_data_pipeline.json   # Export Hauptworkflow (bereinigt)
+│   └── destatis_highered_fehlermeldung.json   # Export Fehler-Workflow (bereinigt)
 ├── postman/
 │   ├── destatis_genesis_21311.postman_collection.json  # Alle Requests der API-Erkundung
 │   └── genesis_environment.example.json                # Vorlage ohne Zugangsdaten
@@ -170,10 +172,10 @@ Ab der zweiten Runde bekommt Claude zusätzlich die vorherige Fassung und das Fe
 * **Praktische Stolpersteine:**
   * Neuere Claude-Modelle „denken“ vor der Antwort. Dieses Nachdenken zählt zum Token-Limit, ein zu knappes Limit schneidet den Text ab.
   * In n8n müssen Credentials mit dem Projekt des Workflows geteilt sein, sonst scheitern zeitgesteuerte Läufe, obwohl manuelle Tests funktionieren.
+  * Liegt der Fehler-Workflow in einem anderen n8n-Projekt, muss er den Aufruf ausdrücklich erlauben (*This workflow can be called by*), sonst blockiert n8n ihn.
 
 ## 6. Nächste Schritte / Roadmap
 
-* **Workflow-Export:** Bereinigte JSON-Exporte beider n8n-Workflows unter `n8n/` ablegen, damit sich die Pipeline vollständig nachbauen lässt.
 * **Weitere Dimensionen:** Abschlussart (`BILAP1`) ergänzen, um Bachelor- und Master-Effekte zu trennen, z. B. bei der Frankfurt School.
 * **Mehr Vergleichsgruppen:** Weitere private und staatliche Business Schools als Benchmark aufnehmen.
 * **Power BI im Web:** Bericht im Power-BI-Dienst mit geplanter Aktualisierung veröffentlichen.

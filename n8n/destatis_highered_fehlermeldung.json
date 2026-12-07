@@ -1,0 +1,63 @@
+{
+  "name": "destatis-highered-fehlermeldung",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "71fe9d48-852a-488e-9db5-d2ae983adfaf",
+      "name": "BeiFehler",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "<YOUR_EMAIL>",
+        "subject": "=n8n-Fehler: {{ $json.workflow.name }}",
+        "emailType": "text",
+        "message": "=Der Workflow \"{{ $json.workflow.name }}\" ist fehlgeschlagen.\n\nFehler: {{ $json.execution.error.message }}\nLetzter Node: {{ $json.execution.lastNodeExecuted }}\nZeitpunkt: {{ $now.setZone('Europe/Berlin').toFormat('dd.MM.yyyy HH:mm') }}\n\nDetails: {{ $json.execution.url }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "067d70d5-3aab-4e91-8cb1-2bb4430356c7",
+      "name": "SendeFehlerMail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "BeiFehler": {
+      "main": [
+        [
+          {
+            "node": "SendeFehlerMail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "callerPolicy": "workflowsFromAList",
+    "callerIds": "<PIPELINE_WORKFLOW_ID>"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

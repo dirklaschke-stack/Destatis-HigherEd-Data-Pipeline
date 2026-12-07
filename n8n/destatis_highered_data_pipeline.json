@@ -1,0 +1,1861 @@
+{
+  "name": "destatis-highered-data-pipeline",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f604d9d6-9e14-4213-81af-a6b15a65e469",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://genesis.destatis.de/genesisWS/rest/2020/data/cube",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "21311BS011"
+            },
+            {
+              "name": "area",
+              "value": "all"
+            },
+            {
+              "name": "values",
+              "value": "true"
+            },
+            {
+              "name": "metadata",
+              "value": "true"
+            },
+            {
+              "name": "additionals",
+              "value": "false"
+            },
+            {
+              "name": "timeslices",
+              "value": "10"
+            },
+            {
+              "name": "classifyingvariable1",
+              "value": "BILSF1"
+            },
+            {
+              "name": "classifyingkey1",
+              "value": "SF021"
+            },
+            {
+              "name": "format",
+              "value": "csv"
+            },
+            {
+              "name": "language",
+              "value": "de"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "7d377dd1-f3a2-4d43-8f24-98501d8e22be",
+      "name": "BS011BwlStudierende",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Genesis Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://genesis.destatis.de/genesisWS/rest/2020/data/cube",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "21311BS107"
+            },
+            {
+              "name": "area",
+              "value": "all"
+            },
+            {
+              "name": "values",
+              "value": "true"
+            },
+            {
+              "name": "metadata",
+              "value": "true"
+            },
+            {
+              "name": "additionals",
+              "value": "false"
+            },
+            {
+              "name": "timeslices",
+              "value": "10"
+            },
+            {
+              "name": "classifyingvariable1",
+              "value": "BILHS1"
+            },
+            {
+              "name": "classifyingkey1",
+              "value": "HS1960,HS6370,HS1190,HS1540,HS1541,HS1542"
+            },
+            {
+              "name": "format",
+              "value": "csv"
+            },
+            {
+              "name": "language",
+              "value": "de"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "d86503b3-249c-48b5-bac0-31e3ffb8e5a9",
+      "name": "BS107UniStudienanfaenger",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        192
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Genesis Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "zeilen",
+              "type": "array",
+              "value": "={{ $json.Object.Content.split('\\n') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1987bcf8-4bc6-42b1-8a73-70cf2d5762a0",
+      "name": "SplitZeilenBS011",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        0
+      ],
+      "notes": "Teilt den Textblock Object.Content bei jedem Zeilenumbruch in eine Liste 'zeilen'."
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "zeilen",
+        "options": {
+          "destinationFieldName": "zeile"
+        }
+      },
+      "id": "d1d8ccbe-79b1-4e07-80dc-ffc60112682d",
+      "name": "ZeilenEinzelnBS011",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        0
+      ],
+      "notes": "Macht aus der Liste 'zeilen' ein Item pro Zeile (Feld 'zeile')."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.zeile }}",
+              "operator": {
+                "operation": "contains",
+                "type": "string"
+              },
+              "rightValue": ";WS "
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "4865e359-cbc4-414a-bad0-69b5cc9f4b9c",
+      "name": "NurDatenzeilenBS011",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        0
+      ],
+      "notes": "Behält nur Datenzeilen (enthalten ein Semester wie ';WS 2025/26'). Metadaten-Zeilen fallen raus."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0",
+              "name": "quelle",
+              "type": "string",
+              "value": "21311BS011"
+            },
+            {
+              "id": "f1",
+              "name": "fach",
+              "type": "string",
+              "value": "={{ $json.zeile.split(';')[2] }}"
+            },
+            {
+              "id": "f2",
+              "name": "nationalitaet",
+              "type": "string",
+              "value": "={{ $json.zeile.split(';')[3] }}"
+            },
+            {
+              "id": "f3",
+              "name": "semester",
+              "type": "string",
+              "value": "={{ $json.zeile.split(';')[4] }}"
+            },
+            {
+              "id": "f4",
+              "name": "anzahl",
+              "type": "string",
+              "value": "={{ $json.zeile.split(';')[5] }}"
+            },
+            {
+              "id": "f5",
+              "name": "qualitaet",
+              "type": "string",
+              "value": "={{ $json.zeile.split(';')[6] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cb3abab3-587f-4534-b18a-c284bfbb599f",
+      "name": "FelderBS011",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1344,
+        0
+      ],
+      "notes": "Zerlegt jede Zeile an ';'. Aufbau: D;DG;Fach;Nationalitaet;Semester;Anzahl;Qualitaet. Gezählt wird ab 0."
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "zeilen",
+        "options": {
+          "destinationFieldName": "zeile"
+        }
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        192
+      ],
+      "id": "0864425c-4fb9-448b-808d-d3fa7c23e32f",
+      "name": "ZeilenEinzelnBS107"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c47b75c9-e758-4f38-977e-972bfc45c93e",
+              "leftValue": "={{ $json.zeile }}",
+              "rightValue": ";WS",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        1120,
+        192
+      ],
+      "id": "80e1ab58-63f2-4443-b426-485face4b344",
+      "name": "NurDatenzeilenBS107"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b6e424bd-9f31-4128-8cbb-264d52d6f73d",
+              "name": "zeilen",
+              "value": "={{ $json.Object.Content.split('\\n') }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        192
+      ],
+      "id": "06c2e9b0-53ad-44aa-8604-ba8054eebe2a",
+      "name": "SplitZeilenBS107"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0",
+              "name": "quelle",
+              "type": "string",
+              "value": "21311BS107"
+            },
+            {
+              "id": "f1",
+              "name": "hochschule",
+              "type": "string",
+              "value": "={{ $json.zeile.split(';')[2] }}"
+            },
+            {
+              "id": "f2",
+              "name": "nationalitaet",
+              "type": "string",
+              "value": "={{ $json.zeile.split(';')[1] }}"
+            },
+            {
+              "id": "f3",
+              "name": "semester",
+              "type": "string",
+              "value": "={{ $json.zeile.split(';')[4] }}"
+            },
+            {
+              "id": "f4",
+              "name": "anzahl",
+              "type": "string",
+              "value": "={{ $json.zeile.split(';')[5] }}"
+            },
+            {
+              "id": "f5",
+              "name": "qualitaet",
+              "type": "string",
+              "value": "={{ $json.zeile.split(';')[6] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bec7a415-cb72-40d9-b53e-d24d6cb3ff80",
+      "name": "FelderBS107",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1344,
+        192
+      ],
+      "notes": "Zerlegt jede Zeile an ';'. Aufbau: Nationalitaet;Hochschule,DG,Semester;Anzahl;Qualitaet. Gezählt wird ab 0."
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "genesis_rohdaten"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "value": {
+            "content": "={{ $json.Object.Content }}",
+            "cube": "={{ $json.Parameter.name }}",
+            "status_code": "={{ $json.Status.Code }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "8c4c360d-1a41-45f4-98c1-9add9ffa3a45",
+      "name": "SpeichereRohdaten",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        448,
+        -192
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Supabase Destatis"
+        }
+      },
+      "notes": "Speichert die komplette API-Antwort (Bronze-Schicht) als Sicherung."
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "bwl_studierende"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "anzahl": "={{ $json.anzahl.trim() === '-' ? 0 : (/^[0-9]+$/.test($json.anzahl.trim()) ? Number($json.anzahl.trim()) : null) }}",
+            "fach": "={{ $json.fach }}",
+            "geladen_am": "={{ $now.toISO() }}",
+            "nationalitaet": "={{ $json.nationalitaet }}",
+            "qualitaet": "={{ $json.qualitaet }}",
+            "quelle": "={{ $json.quelle }}",
+            "semester": "={{ $json.semester }}"
+          },
+          "matchingColumns": [
+            "semester",
+            "fach",
+            "nationalitaet"
+          ],
+          "schema": [
+            {
+              "id": "semester",
+              "displayName": "semester",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fach",
+              "displayName": "fach",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nationalitaet",
+              "displayName": "nationalitaet",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "anzahl",
+              "displayName": "anzahl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "qualitaet",
+              "displayName": "qualitaet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "quelle",
+              "displayName": "quelle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "geladen_am",
+              "displayName": "geladen_am",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "f6ff1953-e110-4221-8f57-094c9284a59d",
+      "name": "SpeichereBS011",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1568,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Supabase Destatis"
+        }
+      },
+      "notes": "Upsert: vorhandene Zeile (gleiches Semester+Fach+Nationalität) wird aktualisiert, neue wird eingefügt."
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "uni_studienanfaenger"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "anzahl": "={{ $json.anzahl.trim() === '-' ? 0 : (/^[0-9]+$/.test($json.anzahl.trim()) ? Number($json.anzahl.trim()) : null) }}",
+            "geladen_am": "={{ $now.toISO() }}",
+            "hochschule": "={{ $json.hochschule }}",
+            "nationalitaet": "={{ $json.nationalitaet }}",
+            "qualitaet": "={{ $json.qualitaet }}",
+            "quelle": "={{ $json.quelle }}",
+            "semester": "={{ $json.semester }}"
+          },
+          "matchingColumns": [
+            "semester",
+            "hochschule",
+            "nationalitaet"
+          ],
+          "schema": [
+            {
+              "id": "semester",
+              "displayName": "semester",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hochschule",
+              "displayName": "hochschule",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nationalitaet",
+              "displayName": "nationalitaet",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "anzahl",
+              "displayName": "anzahl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "qualitaet",
+              "displayName": "qualitaet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "quelle",
+              "displayName": "quelle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "geladen_am",
+              "displayName": "geladen_am",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "1e2ef0ce-1436-41cf-9fe9-7a29e8e3696d",
+      "name": "SpeichereBS107",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1568,
+        192
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Supabase Destatis"
+        }
+      },
+      "notes": "Upsert: vorhandene Zeile (gleiches Semester+Hochschule+Nationalität) wird aktualisiert, neue wird eingefügt."
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "id": "3a74bd18-aadf-4ca7-b069-5ba0d5b1273a",
+      "name": "ZeitplanMonatlich",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        320
+      ],
+      "notes": "Startet den Abruf automatisch am 1. jedes Monats um 6:00 Uhr (nur wenn der Workflow aktiv ist)."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "s1",
+              "leftValue": "={{ String($json.Status?.Code) }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "0"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8a15ec11-8fc3-4da0-89be-c1f0f2603272",
+      "name": "PruefeStatusBS011",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "notes": "GENESIS meldet Erfolg mit Status.Code 0. Nur dann geht es weiter zum Parsen."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "s1",
+              "leftValue": "={{ String($json.Status?.Code) }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "0"
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          }
+        },
+        "options": {}
+      },
+      "id": "caf50bd5-d515-4d32-86ad-c6495dc67299",
+      "name": "PruefeStatusBS107",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        192
+      ],
+      "notes": "GENESIS meldet Erfolg mit Status.Code 0. Nur dann geht es weiter zum Parsen."
+    },
+    {
+      "parameters": {
+        "errorMessage": "=GENESIS-Abruf fehlgeschlagen für {{ $json.Parameter?.name ?? 'unbekannten Cube' }}: Status {{ $json.Status?.Code ?? 'fehlt' }} – {{ $json.Status?.Content ?? 'keine Statusmeldung' }}"
+      },
+      "id": "31897255-571e-42d8-bf9f-914db6069a7f",
+      "name": "AbbruchGenesisFehler",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        640,
+        736
+      ],
+      "notes": "Bricht den Lauf bewusst ab. Dadurch springt der Fehler-Workflow an und schickt eine Mail."
+    },
+    {
+      "parameters": {},
+      "id": "6232c22b-fb2f-436c-937b-6ff653477026",
+      "name": "WarteAufBeide",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1792,
+        96
+      ],
+      "notes": "Wartet, bis beide Tabellen gespeichert sind."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select s.neuestes_semester,\n       not exists (select 1 from ki_auswertung k where k.semester = s.neuestes_semester) as ki_noetig\nfrom (select max(semester) as neuestes_semester from uni_studienanfaenger) s;",
+        "options": {}
+      },
+      "id": "9f494a47-aaef-403c-8cb6-44164638b6af",
+      "name": "PruefeNeuesSemester",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2016,
+        96
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "name": "Supabase Destatis"
+        }
+      },
+      "notes": "Liefert das neueste Semester und ob dafür schon eine KI-Einordnung existiert (ki_noetig)."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select semester, jahr, hochschule, nationalitaet, anzahl\nfrom v_studienanfaenger_gruppe\norder by hochschule, jahr, nationalitaet;",
+        "options": {}
+      },
+      "id": "04f6b727-10fe-4392-942d-8c1003728330",
+      "name": "LeseStudienanfaenger",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2240,
+        -160
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Supabase Destatis"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "fileName": "studienanfaenger.csv"
+        }
+      },
+      "id": "4fa29b39-d172-4a97-bd2d-47bdc605c680",
+      "name": "CsvStudienanfaenger",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2464,
+        -160
+      ],
+      "notes": "Macht aus allen Zeilen eine CSV-Datei."
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "mode": "name",
+          "value": "dirklaschke-stack"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Destatis-HigherEd-Data-Pipeline"
+        },
+        "filePath": "docs/daten/studienanfaenger.csv",
+        "binaryData": true,
+        "commitMessage": "=Daten aktualisiert (n8n): Studienanfänger, Stand {{ $('PruefeNeuesSemester').first().json.neuestes_semester }}"
+      },
+      "id": "7500b83d-138a-4fe5-af9d-cacce5fa3529",
+      "name": "SchreibeCsvStudienanfaenger",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        2688,
+        -160
+      ],
+      "credentials": {
+        "githubApi": {
+          "name": "GitHub Destatis Pipeline"
+        }
+      },
+      "notes": "Überschreibt docs/daten/studienanfaenger.csv im Repo (öffentliche Seite)."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select semester, jahr, nationalitaet, anzahl\nfrom v_bwl_studierende\norder by jahr, nationalitaet;",
+        "options": {}
+      },
+      "id": "c15f2b5a-9d2f-41e4-aa5e-32434bb321de",
+      "name": "LeseBwlStudierende",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2240,
+        -352
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Supabase Destatis"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "fileName": "bwl_studierende.csv"
+        }
+      },
+      "id": "2564beb7-7bfc-4a2b-bc77-814dce650bb3",
+      "name": "CsvBwlStudierende",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2464,
+        -352
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "mode": "name",
+          "value": "dirklaschke-stack"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Destatis-HigherEd-Data-Pipeline"
+        },
+        "filePath": "docs/daten/bwl_studierende.csv",
+        "binaryData": true,
+        "commitMessage": "=Daten aktualisiert (n8n): BWL-Studierende, Stand {{ $('PruefeNeuesSemester').first().json.neuestes_semester }}"
+      },
+      "id": "2c2b5395-b39c-4b60-a0d2-9e0ec8944c60",
+      "name": "SchreibeCsvBwlStudierende",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        2688,
+        -352
+      ],
+      "credentials": {
+        "githubApi": {
+          "name": "GitHub Destatis Pipeline"
+        }
+      },
+      "notes": "Überschreibt docs/daten/bwl_studierende.csv im Repo."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "k1",
+              "leftValue": "={{ $json.ki_noetig }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "28f5870e-c771-4721-8f8b-bbc78816ac8a",
+      "name": "KiNoetig",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2240,
+        288
+      ],
+      "notes": "Nur wenn es für das neueste Semester noch keine KI-Einordnung gibt."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select\n  (select string_agg(format('%s | %s | %s | %s', semester, hochschule, nationalitaet, coalesce(anzahl::text, 'k. A.')), E'\\n' order by hochschule, jahr, nationalitaet)\n     from v_studienanfaenger_gruppe) as studienanfaenger,\n  (select string_agg(format('%s | %s | %s', semester, nationalitaet, coalesce(anzahl::text, 'k. A.')), E'\\n' order by jahr, nationalitaet)\n     from v_bwl_studierende) as bwl;",
+        "options": {}
+      },
+      "id": "ca2f0635-39e4-4407-8fb5-1c8e1ea7f86f",
+      "name": "LeseKiDaten",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2464,
+        288
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Supabase Destatis"
+        }
+      },
+      "notes": "Packt alle Zahlen als lesbaren Text in ein einziges Item für die KI."
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Daten aus der Destatis-Hochschulstatistik (GENESIS), jeweils Wintersemester.\n\nStudienanfänger je Hochschule (Semester | Hochschule | Nationalität | Anzahl; NATA = international, NATD = deutsch):\n{{ $('LeseKiDaten').first().json.studienanfaenger }}\n\nBWL-Studierende bundesweit, alle Semester (Semester | Nationalität | Anzahl):\n{{ $('LeseKiDaten').first().json.bwl }}\n\nNeuestes Semester: {{ $('PruefeNeuesSemester').first().json.neuestes_semester }}{{ $runIndex > 0 ? '\\n\\nDeine vorherige Fassung:\\n' + $('EntwurfText').last().json.text + '\\n\\nFeedback von Dirk dazu:\\n' + ($json.data?.Feedback || '(kein Text)') + '\\n\\nÜberarbeite die Fassung entsprechend dem Feedback.' : '' }}"
+            }
+          ]
+        },
+        "options": {
+          "includeMergedResponse": true,
+          "system": "Du bist Datenanalyst für Hochschulstatistik und schreibst für eine öffentliche Webseite. Schreibe auf Deutsch in Markdown.\nAufbau: erste Zeile genau '## KI-Einordnung (Stand: <neuestes Semester>)', danach 4 bis 5 Aufzählungspunkte im Format '- **Kurzer Titel.** Ein bis drei Sätze.'\nRegeln: Nur Aussagen, die direkt aus den Daten folgen. Nenne konkrete Zahlen im deutschen Format (1.234; 39,7 %). Vergleiche die vier Hochschulen zusammen mit BWL bundesweit (Achtung: Anfänger vs. alle Studierenden, nur Trends vergleichen). Ursachen nur als Vermutung kennzeichnen ('möglicherweise'). EBS ist die Summe ihrer Standorte. Keine Einleitung, kein Schluss, keine weiteren Überschriften. Gib nur den Markdown-Text aus.",
+          "maxTokens": 8000
+        }
+      },
+      "id": "6d8d6d9f-2fe3-4bbe-9957-488744ea4f09",
+      "name": "KiEntwurf",
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        2688,
+        288
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      },
+      "notes": "Claude schreibt die Einordnung. Ab Runde 2 bekommt Claude zusätzlich die alte Fassung und dein Feedback."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t1",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $json.merged_response || $json.content[0].text }}"
+            },
+            {
+              "id": "t2",
+              "name": "runde",
+              "type": "number",
+              "value": "={{ $runIndex + 1 }}"
+            },
+            {
+              "id": "t3",
+              "name": "semester",
+              "type": "string",
+              "value": "={{ $('PruefeNeuesSemester').first().json.neuestes_semester }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f8a59918-3f40-488d-80ff-e3c563de55b6",
+      "name": "EntwurfText",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2976,
+        288
+      ],
+      "notes": "Holt den Text aus der Claude-Antwort und zählt die Runde."
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "<YOUR_EMAIL>",
+        "subject": "=KI-Einordnung zur Freigabe: {{ $json.semester }} (Runde {{ $json.runde }} von 3)",
+        "message": "=Claude hat folgende Einordnung für die öffentliche Seite geschrieben:\n\n{{ $json.text }}\n\nBitte über den Knopf unten freigeben oder mit Feedback zur Überarbeitung zurückgeben.",
+        "responseType": "customForm",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Entscheidung",
+              "fieldType": "radio",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Freigeben"
+                  },
+                  {
+                    "option": "Überarbeiten"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Feedback",
+              "fieldType": "textarea",
+              "placeholder": "Was soll Claude ändern? (nur bei Überarbeiten)"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2f5a4571-6c5f-4959-8948-336ad00194c4",
+      "name": "SendeEntwurf",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3168,
+        288
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      },
+      "notes": "Schickt dir den Entwurf mit Formular und wartet auf deine Antwort."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f1",
+              "leftValue": "={{ $json.data?.Entscheidung }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "Freigeben"
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "619a9c7b-530b-48b1-af87-b81c496a95a0",
+      "name": "PruefeFreigabe",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3360,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ki_auswertung"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "value": {
+            "feedback": "={{ $json.data?.Feedback || null }}",
+            "runden": "={{ $('EntwurfText').last().json.runde }}",
+            "semester": "={{ $('EntwurfText').last().json.semester }}",
+            "status": "freigegeben",
+            "text": "={{ $('EntwurfText').last().json.text }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "6b063b16-52c0-4aac-a7d8-06ae29b82106",
+      "name": "SpeichereFreigabe",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3584,
+        160
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Supabase Destatis"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "mode": "name",
+          "value": "dirklaschke-stack"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Destatis-HigherEd-Data-Pipeline"
+        },
+        "filePath": "docs/daten/ki_auswertung.md",
+        "fileContent": "={{ $('EntwurfText').last().json.text }}",
+        "commitMessage": "=KI-Einordnung freigegeben (n8n): {{ $('EntwurfText').last().json.semester }}"
+      },
+      "id": "cfed2492-2179-4397-b62d-7c5ee6d1eb94",
+      "name": "SchreibeKiText",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        3808,
+        160
+      ],
+      "credentials": {
+        "githubApi": {
+          "name": "GitHub Destatis Pipeline"
+        }
+      },
+      "notes": "Schreibt den freigegebenen Text auf die öffentliche Seite."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "r1",
+              "leftValue": "={{ $runIndex }}",
+              "operator": {
+                "operation": "lt",
+                "type": "number"
+              },
+              "rightValue": 2
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "1147d286-f5e4-44c5-95ea-7a39786cc6e0",
+      "name": "NochEineRunde",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3584,
+        448
+      ],
+      "notes": "$runIndex zählt, wie oft dieser Node schon lief (0, 1, 2). Unter 2 heißt: noch eine Runde erlaubt."
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ki_auswertung"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "feedback": "={{ $json.data?.Feedback || null }}",
+            "runden": "={{ $('EntwurfText').last().json.runde }}",
+            "semester": "={{ $('EntwurfText').last().json.semester }}",
+            "status": "abgelehnt",
+            "text": "={{ $('EntwurfText').last().json.text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "semester",
+              "displayName": "semester",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "runden",
+              "displayName": "runden",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "feedback",
+              "displayName": "feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "erstellt_am",
+              "displayName": "erstellt_am",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "53956e6e-9efb-4238-93e3-49d733e36553",
+      "name": "SpeichereAbgelehnt",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3808,
+        544
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Supabase Destatis"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "<YOUR_EMAIL>",
+        "subject": "=KI-Einordnung {{ $('EntwurfText').last().json.semester }}: nach 3 Runden nicht freigegeben",
+        "emailType": "text",
+        "message": "Die KI-Einordnung wurde nach 3 Runden nicht freigegeben. Auf der öffentlichen Seite bleibt der bisherige Text stehen. Die letzte Fassung ist in Supabase in der Tabelle ki_auswertung gespeichert (status = abgelehnt).",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "5cd55c88-029f-4a05-9591-f41ccc419ea2",
+      "name": "InfoKeineFreigabe",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        4032,
+        544
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "BS011BwlStudierende",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "BS107UniStudienanfaenger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BS011BwlStudierende": {
+      "main": [
+        [
+          {
+            "node": "SpeichereRohdaten",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "PruefeStatusBS011",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SplitZeilenBS011": {
+      "main": [
+        [
+          {
+            "node": "ZeilenEinzelnBS011",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ZeilenEinzelnBS011": {
+      "main": [
+        [
+          {
+            "node": "NurDatenzeilenBS011",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NurDatenzeilenBS011": {
+      "main": [
+        [
+          {
+            "node": "FelderBS011",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BS107UniStudienanfaenger": {
+      "main": [
+        [
+          {
+            "node": "SpeichereRohdaten",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "PruefeStatusBS107",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ZeilenEinzelnBS107": {
+      "main": [
+        [
+          {
+            "node": "NurDatenzeilenBS107",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NurDatenzeilenBS107": {
+      "main": [
+        [
+          {
+            "node": "FelderBS107",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SplitZeilenBS107": {
+      "main": [
+        [
+          {
+            "node": "ZeilenEinzelnBS107",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FelderBS011": {
+      "main": [
+        [
+          {
+            "node": "SpeichereBS011",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FelderBS107": {
+      "main": [
+        [
+          {
+            "node": "SpeichereBS107",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ZeitplanMonatlich": {
+      "main": [
+        [
+          {
+            "node": "BS011BwlStudierende",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "BS107UniStudienanfaenger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PruefeStatusBS011": {
+      "main": [
+        [
+          {
+            "node": "SplitZeilenBS011",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AbbruchGenesisFehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PruefeStatusBS107": {
+      "main": [
+        [
+          {
+            "node": "SplitZeilenBS107",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AbbruchGenesisFehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SpeichereBS011": {
+      "main": [
+        [
+          {
+            "node": "WarteAufBeide",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SpeichereBS107": {
+      "main": [
+        [
+          {
+            "node": "WarteAufBeide",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "WarteAufBeide": {
+      "main": [
+        [
+          {
+            "node": "PruefeNeuesSemester",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PruefeNeuesSemester": {
+      "main": [
+        [
+          {
+            "node": "LeseStudienanfaenger",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "LeseBwlStudierende",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "KiNoetig",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LeseStudienanfaenger": {
+      "main": [
+        [
+          {
+            "node": "CsvStudienanfaenger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CsvStudienanfaenger": {
+      "main": [
+        [
+          {
+            "node": "SchreibeCsvStudienanfaenger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LeseBwlStudierende": {
+      "main": [
+        [
+          {
+            "node": "CsvBwlStudierende",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CsvBwlStudierende": {
+      "main": [
+        [
+          {
+            "node": "SchreibeCsvBwlStudierende",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KiNoetig": {
+      "main": [
+        [
+          {
+            "node": "LeseKiDaten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LeseKiDaten": {
+      "main": [
+        [
+          {
+            "node": "KiEntwurf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KiEntwurf": {
+      "main": [
+        [
+          {
+            "node": "EntwurfText",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EntwurfText": {
+      "main": [
+        [
+          {
+            "node": "SendeEntwurf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SendeEntwurf": {
+      "main": [
+        [
+          {
+            "node": "PruefeFreigabe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PruefeFreigabe": {
+      "main": [
+        [
+          {
+            "node": "SpeichereFreigabe",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "NochEineRunde",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SpeichereFreigabe": {
+      "main": [
+        [
+          {
+            "node": "SchreibeKiText",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NochEineRunde": {
+      "main": [
+        [
+          {
+            "node": "KiEntwurf",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "SpeichereAbgelehnt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SpeichereAbgelehnt": {
+      "main": [
+        [
+          {
+            "node": "InfoKeineFreigabe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "Europe/Berlin",
+    "errorWorkflow": "<ERROR_WORKFLOW_ID>"
+  },
+  "nodeGroups": [
+    {
+      "id": "a389b9ef-fcce-465d-9eb1-2a77f5c3a209",
+      "name": "2 Parsen BS011",
+      "nodeIds": [
+        "1987bcf8-4bc6-42b1-8a73-70cf2d5762a0",
+        "d1d8ccbe-79b1-4e07-80dc-ffc60112682d",
+        "4865e359-cbc4-414a-bad0-69b5cc9f4b9c",
+        "cb3abab3-587f-4534-b18a-c284bfbb599f"
+      ],
+      "description": "Textblock in Datenzeilen zerlegen"
+    },
+    {
+      "id": "93d24f42-69db-4505-8d5e-ce9223ba8c06",
+      "name": "3 Parsen BS107",
+      "nodeIds": [
+        "06c2e9b0-53ad-44aa-8604-ba8054eebe2a",
+        "0864425c-4fb9-448b-808d-d3fa7c23e32f",
+        "80e1ab58-63f2-4443-b426-485face4b344",
+        "bec7a415-cb72-40d9-b53e-d24d6cb3ff80"
+      ],
+      "description": "Textblock in Datenzeilen zerlegen"
+    },
+    {
+      "id": "1a1f1915-6e0a-4a49-a573-4b6d382f4692",
+      "name": "6 KI-Einordnung mit Freigabe",
+      "nodeIds": [
+        "28f5870e-c771-4721-8f8b-bbc78816ac8a",
+        "ca2f0635-39e4-4407-8fb5-1c8e1ea7f86f",
+        "6d8d6d9f-2fe3-4bbe-9957-488744ea4f09",
+        "f8a59918-3f40-488d-80ff-e3c563de55b6",
+        "2f5a4571-6c5f-4959-8948-336ad00194c4",
+        "619a9c7b-530b-48b1-af87-b81c496a95a0",
+        "6b063b16-52c0-4aac-a7d8-06ae29b82106",
+        "cfed2492-2179-4397-b62d-7c5ee6d1eb94",
+        "1147d286-f5e4-44c5-95ea-7a39786cc6e0",
+        "53956e6e-9efb-4238-93e3-49d733e36553",
+        "5cd55c88-029f-4a05-9591-f41ccc419ea2"
+      ],
+      "description": "Claude schreibt, Dirk gibt frei (max. 3 Runden)"
+    }
+  ],
+  "tags": []
+}
