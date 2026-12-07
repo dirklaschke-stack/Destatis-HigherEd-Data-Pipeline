@@ -1,6 +1,6 @@
 # n8n-Workflows
 
-Die Pipeline besteht aus zwei Workflows in n8n Cloud. Node-Namen folgen PascalCase ohne Leerzeichen und Umlaute.
+Die Pipeline besteht aus zwei Workflows in n8n Cloud. Beide liegen hier als bereinigter JSON-Export: [`destatis_highered_data_pipeline.json`](destatis_highered_data_pipeline.json) und [`destatis_highered_fehlermeldung.json`](destatis_highered_fehlermeldung.json). Node-Namen folgen PascalCase ohne Leerzeichen und Umlaute.
 
 ## 1. `destatis-highered-data-pipeline` (Hauptworkflow)
 
@@ -32,3 +32,14 @@ Die Pipeline besteht aus zwei Workflows in n8n Cloud. Node-Namen folgen PascalCa
 | Anthropic | n8n-Inklusiv-Credits oder eigener API-Key | Node `KiEntwurf` |
 
 Wichtig: Alle Credentials müssen mit dem n8n-Projekt des Workflows geteilt sein, sonst scheitern zeitgesteuerte Läufe und Formular-Antworten.
+
+## Import
+
+1. In n8n *Create Workflow → … → Import from File* und die JSON-Datei wählen (zuerst den Fehler-Workflow, dann den Hauptworkflow).
+2. Die Credentials aus der Tabelle oben anlegen und in jedem Node mit Schloss-Symbol auswählen. Die Exporte enthalten nur die Namen, keine IDs oder Zugangsdaten.
+3. Platzhalter ersetzen:
+   * `<YOUR_EMAIL>` in `SendeEntwurf`, `InfoKeineFreigabe` und `SendeFehlerMail`.
+   * Repo-Besitzer und Repo-Name in den drei GitHub-Nodes, falls du in ein eigenes Repo schreibst.
+   * Im Hauptworkflow unter *Settings → Error Workflow* den importierten Fehler-Workflow wählen (Export: `<ERROR_WORKFLOW_ID>`).
+   * Im Fehler-Workflow unter *Settings → This workflow can be called by* den Hauptworkflow erlauben (Export: `<PIPELINE_WORKFLOW_ID>`).
+4. Supabase-Tabellen und Views aus [`../sql/`](../sql/) anlegen, dann einmal manuell über `Start` testen und anschließend veröffentlichen.
