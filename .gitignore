@@ -1,0 +1,14 @@
+# Lokale Zugangsdaten und Exporte mit echten Werten nie committen
+.env
+*.env
+*.local.json
+*_local.postman_environment.json
+n8n/*.local.json
+
+# Power BI / Office Sperrdateien
+~$*
+*.pbix.bak
+
+# System
+.DS_Store
+Thumbs.db
