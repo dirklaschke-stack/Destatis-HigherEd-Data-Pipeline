@@ -2,6 +2,8 @@
 
 > **Eine vollautomatische Datenpipeline, die amtliche Hochschuldaten von Destatis abruft, in einer Cloud-Datenbank speichert, von Claude (KI) einordnen lässt und als öffentliche Webseite veröffentlicht – mit menschlicher Freigabe vor jeder Veröffentlichung.**
 
+![Überblick: Destatis Hochschuldaten-Pipeline](assets/intro_pipeline.png)
+
 **[Zur öffentlichen Ergebnisseite](https://dirklaschke-stack.github.io/Destatis-HigherEd-Data-Pipeline/)**
 
 ![Öffentliche Ergebnisseite](assets/screenshot_oeffentliche_seite.png)
@@ -34,7 +36,7 @@ Die Datenbank folgt einem einfachen Schichtenmodell: **Rohdaten** (unveränderte
 destatis-highered-data-pipeline/
 ├── README.md                     # Diese Projektdokumentation
 ├── .gitignore                    # Schützt lokale Zugangsdaten vor dem Commit
-├── assets/                       # Banner und Screenshots
+├── assets/                       # Intro-Bild, Banner und Screenshots
 ├── docs/                         # Öffentliche Seite (GitHub Pages)
 │   ├── index.html                # Ergebnisseite: Kennzahlen, KI-Einordnung, Grafiken
 │   └── daten/                    # Wird monatlich von n8n überschrieben
