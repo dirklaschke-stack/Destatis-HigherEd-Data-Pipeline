@@ -4,7 +4,7 @@
 
 ![Überblick: Destatis Hochschuldaten-Pipeline](assets/intro_pipeline.png)
 
-**[Zur öffentlichen Ergebnisseite](https://dirklaschke-stack.github.io/Destatis-HigherEd-Data-Pipeline/)**
+**[Zur öffentlichen Ergebnisseite](https://dirklaschke-stack.github.io/destatis-highered-data-pipeline/)**
 
 ---
 
@@ -64,7 +64,7 @@ destatis-highered-data-pipeline/
 3. **Parsen ohne Code:** Die Antwort steckt als Textblock in `Object.Content`. Mit reinen No-Code-Nodes (Set → Split Out → Filter → Set) wird daraus ein sauberer Datensatz pro Zeile. Sonderzeichen von Destatis (`-`, `.`, `/`, `x`) werden abgefangen: `-` wird 0, alles andere bleibt leer statt den Lauf abzubrechen.
 4. **Speichern (Supabase):** Rohdaten werden unverändert gesichert, die bereinigten Zeilen per Upsert geschrieben. So entstehen keine Dubletten, egal wie oft der Workflow läuft. Die [SQL-Skripte](sql/README.md) legen Tabellen und Views an.
 5. **Auswerten (Power BI):** Power BI Desktop ist über den Supabase Session Pooler (SSL) angebunden und liest direkt aus den Views.
-6. **Veröffentlichen (GitHub Pages):** n8n exportiert die Views monatlich als CSV in `docs/daten/`. Die [öffentliche Seite](https://dirklaschke-stack.github.io/Destatis-HigherEd-Data-Pipeline/) ([Quellcode](docs/index.html)) berechnet daraus Kennzahlen und Grafiken selbst.
+6. **Veröffentlichen (GitHub Pages):** n8n exportiert die Views monatlich als CSV in `docs/daten/`. Die [öffentliche Seite](https://dirklaschke-stack.github.io/destatis-highered-data-pipeline/) ([Quellcode](docs/index.html)) berechnet daraus Kennzahlen und Grafiken selbst.
 7. **KI-Einordnung mit Freigabe (Claude):** Nur wenn ein neues Semester vorliegt, schreibt Claude eine kurze Einordnung. n8n schickt den Entwurf per Mail mit Formular (*Freigeben* / *Überarbeiten + Feedback*). Erst nach Freigabe landet der Text auf der Seite, nach drei Runden ohne Freigabe bleibt der alte Text stehen.
 8. **Überwachen:** Ein eigener Fehler-Workflow schickt eine Mail, sobald der Hauptworkflow abbricht.
 

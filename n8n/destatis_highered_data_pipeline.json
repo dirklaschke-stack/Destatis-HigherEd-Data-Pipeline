@@ -865,7 +865,7 @@
         "repository": {
           "__rl": true,
           "mode": "name",
-          "value": "Destatis-HigherEd-Data-Pipeline"
+          "value": "destatis-highered-data-pipeline"
         },
         "filePath": "docs/daten/studienanfaenger.csv",
         "binaryData": true,
@@ -933,7 +933,7 @@
         "repository": {
           "__rl": true,
           "mode": "name",
-          "value": "Destatis-HigherEd-Data-Pipeline"
+          "value": "destatis-highered-data-pipeline"
         },
         "filePath": "docs/daten/bwl_studierende.csv",
         "binaryData": true,
@@ -1217,7 +1217,7 @@
         "repository": {
           "__rl": true,
           "mode": "name",
-          "value": "Destatis-HigherEd-Data-Pipeline"
+          "value": "destatis-highered-data-pipeline"
         },
         "filePath": "docs/daten/ki_auswertung.md",
         "fileContent": "={{ $('EntwurfText').last().json.text }}",
